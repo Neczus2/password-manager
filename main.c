@@ -17,11 +17,6 @@ typedef struct {
 Account accounts[MAX_ACCOUNTS];
 int account_count = 0;
 
-static void clear_input_buffer() {
-    int c;
-    while ((c = getchar()) != '\n' && c != EOF);
-}
-
 /* Reads one full line. Returns 0 on EOF, 1 on success. */
 static int read_line(char *buf, int size) {
     if (fgets(buf, size, stdin) == NULL) {
@@ -37,6 +32,17 @@ static int read_line(char *buf, int size) {
         while ((c = getchar()) != '\n' && c != EOF) { }
     }
     return 1;
+}
+
+/* Reads a whole number. Returns 1 on success, 0 on invalid input, -1 on EOF. */
+static int read_int(int *out) {
+    char line[MAX_STR_LEN];
+    char extra;
+
+    if (!read_line(line, MAX_STR_LEN)) {
+        return -1;
+    }
+    return sscanf(line, "%d %c", out, &extra) == 1;
 }
 
 /* Case-insensitive substring search (both strings are null-terminated). */
@@ -102,12 +108,25 @@ static void add_account() {
         return;
     }
 
+    if (strchr(acc.website, '|') != NULL) {
+        printf("Website cannot contain the '|' character.\n\n");
+        return;
+    }
+
     printf("Do you want to add a username/email? (y/n): ");
-    read_line(answer, MAX_STR_LEN);
+    if (!read_line(answer, MAX_STR_LEN)) {
+        return;
+    }
 
     if (answer[0] == 'y' || answer[0] == 'Y') {
         printf("Enter username/email: ");
-        read_line(acc.username, MAX_STR_LEN);
+        if (!read_line(acc.username, MAX_STR_LEN)) {
+            return;
+        }
+        if (strchr(acc.username, '|') != NULL) {
+            printf("Username cannot contain the '|' character.\n\n");
+            return;
+        }
         if (acc.username[0] == '\0') {
             strcpy(acc.username, "N/A");
         }
@@ -172,12 +191,10 @@ static void search_account() {
 static void generate_password() {
     int length;
     printf("Enter password length (8-32): ");
-    if (scanf("%d", &length) != 1 || length < 8 || length > 32) {
-        printf("Invalid length.\n");
-        clear_input_buffer();
+    if (read_int(&length) != 1 || length < 8 || length > 32) {
+        printf("Invalid length.\n\n");
         return;
     }
-    clear_input_buffer();
 
     const char charset[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
     int charset_size = sizeof(charset) - 1;
@@ -201,12 +218,10 @@ static void delete_account() {
     list_accounts();
     int choice;
     printf("Enter account number to delete: ");
-    if (scanf("%d", &choice) != 1) {
-        printf("Invalid input.\n");
-        clear_input_buffer();
+    if (read_int(&choice) != 1) {
+        printf("Invalid input.\n\n");
         return;
     }
-    clear_input_buffer();
 
     if (choice < 1 || choice > account_count) {
         printf("Invalid account number.\n\n");
@@ -236,14 +251,15 @@ int main() {
         printf("6. Exit\n");
         printf("Choose an option: ");
 
-        if (scanf("%d", &choice) != 1) {
-            printf("Invalid input. Please enter a number.\n");
-            clear_input_buffer();
+        int status = read_int(&choice);
+        if (status == -1) {
+            break; /* Input closed (Ctrl+D / Ctrl+Z). */
+        }
+        if (status == 0) {
+            printf("Invalid input. Please enter a number.\n\n");
             choice = 0;
-            printf("\n");
             continue;
         }
-        clear_input_buffer();
 
         switch (choice) {
             case 1:

@@ -1,61 +1,48 @@
 # Password Manager (C)
 
-A clean, command-line password manager built in C. This tool allows you to add, list, search, and delete website credentials, generate random passwords, and manage your accounts seamlessly with local file persistence.
+An educational command-line password manager written in C. Add, list, search, and delete website credentials, or generate example passwords from the terminal.
 
-> **Note:** This is an educational project. Credentials are stored in plain text in `passwords.txt`. Do not use it for real secrets.
+## Project structure
 
-## Features
-
-- **Account Management** – Add, list, search, and delete website credentials with optional username/email support.
-- **Case-Insensitive Search** – Quickly find stored accounts by website name.
-- **Password Generator** – Generate random passwords (8–32 characters) containing letters, numbers, and symbols.
-- **Data Persistence** – Automatically saves accounts to a local file (`passwords.txt`).
-
-## Project Structure
-
-```text
+~~~text
 password-manager/
-├── main.c              # Application source code
-├── password_manager.exe# Compiled executable
-├── passwords.txt       # Local storage for credentials
-└── README.md           # Project documentation
-```
+|-- .gitignore
+|-- README.md
+|-- main.c
++-- docs/
+    +-- screenshots/
+        |-- 1.png
+        |-- 2.png
+        |-- 3.png
+        |-- 4.png
+        +-- 5.png
+~~~
 
-## Screenshots
+Compiling creates `password_manager.exe` on Windows or `password_manager` on Linux and macOS. The program writes `passwords.txt` in the current working directory when an account is added or deleted. Git ignores these generated files.
 
-Here is what the application looks like in action:
+## Build and run
 
-| Screen 1 | Screen 2 |
-| :---: | :---: |
-| ![Screenshot 1](1.png) | ![Screenshot 2](2.png) |
+From the project directory, with GCC installed:
 
-| Screen 3 | Screen 4 |
-| :---: | :---: |
-| ![Screenshot 3](3.png) | ![Screenshot 4](4.png) |
+**Windows (PowerShell)**
 
-| Screen 5 |
-| :---: |
-| ![Screenshot 5](5.png) |
+~~~powershell
+gcc -std=c99 -Wall -Wextra -O2 main.c -o password_manager.exe
+.\password_manager.exe
+~~~
 
-## Running the Application
+**Linux and macOS**
 
-### 1. Compile the code
-Using `gcc`:
-```bash
+~~~bash
 gcc -std=c99 -Wall -Wextra -O2 main.c -o password_manager
-```
-
-### 2. Run the program
-```bash
 ./password_manager
-```
-*(On Windows PowerShell, use `.\password_manager.exe`)*
+~~~
 
 ## Usage
 
-The program provides an interactive command-line menu:
+Choose an option from the menu and follow the prompts.
 
-```text
+~~~text
 === PASSWORD MANAGER ===
 1. Add account
 2. List accounts
@@ -63,9 +50,18 @@ The program provides an interactive command-line menu:
 4. Generate password
 5. Delete account
 6. Exit
-Choose an option: 
-```
+~~~
 
-## Security Disclaimer
+The program stores up to 100 accounts with optional usernames or email addresses. Search matches part of a website name and ignores letter case. The generator produces passwords of 8 to 32 characters. Website names and usernames cannot contain `|` because it separates fields in the data file.
 
-`rand()` is not cryptographically secure and credentials are stored unencrypted in plain text. This project is meant for learning and demonstration purposes only.
+## Screenshots
+
+![Password Manager screenshot 1](docs/screenshots/1.png)
+![Password Manager screenshot 2](docs/screenshots/2.png)
+![Password Manager screenshot 3](docs/screenshots/3.png)
+![Password Manager screenshot 4](docs/screenshots/4.png)
+![Password Manager screenshot 5](docs/screenshots/5.png)
+
+## Storage and security
+
+Use sample credentials only. The program stores credentials in plain text and rewrites the data file directly on save. Password generation uses `rand()`, which is unsuitable for real passwords.
