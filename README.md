@@ -20,7 +20,8 @@ password-manager/
         |-- 2.png
         |-- 3.png
         |-- 4.png
-        +-- 5.png
+        |-- 5.png
+        +-- 6.png
 ~~~
 
 Compiling creates `password_manager.exe` on Windows or `password_manager` on Linux and macOS. On first run the program creates the encrypted vault `passwords.dat` in the current working directory. Git ignores these generated files.
@@ -100,11 +101,29 @@ There is no way to recover a forgotten master password. To start over, delete `p
 
 ## Screenshots
 
-![Password Manager screenshot 1](docs/screenshots/1.png)
-![Password Manager screenshot 2](docs/screenshots/2.png)
-![Password Manager screenshot 3](docs/screenshots/3.png)
-![Password Manager screenshot 4](docs/screenshots/4.png)
-![Password Manager screenshot 5](docs/screenshots/5.png)
+First run: create the vault and add an account
+
+![Creating the vault and adding an account](docs/screenshots/1.png)
+
+Unlock the vault and list accounts
+
+![Listing accounts](docs/screenshots/2.png)
+
+Search by part of the website name
+
+![Searching accounts](docs/screenshots/3.png)
+
+Generate a random password
+
+![Generating a password](docs/screenshots/4.png)
+
+Delete an account
+
+![Deleting an account](docs/screenshots/5.png)
+
+Wrong master password
+
+![Wrong master password](docs/screenshots/6.png)
 
 ## How the data is protected
 
