@@ -1,0 +1,35 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install libsodium
+        run: sudo apt-get update && sudo apt-get install -y libsodium-dev
+      - name: Build
+        run: gcc -std=c99 -Wall -Wextra -Werror -O2 main.c -o password_manager -lsodium
+      - name: Smoke test
+        run: |
+          printf 'test\ntest\n1\nexample.com\nn\nsecret\n6\n' | ./password_manager
+          printf 'test\n2\n6\n' | ./password_manager | grep 'example.com'
+          if grep -q 'example.com' passwords.dat; then echo "vault is not encrypted"; exit 1; fi
+          if printf 'wrong\n' | ./password_manager; then echo "wrong password accepted"; exit 1; fi
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-libsodium
+      - name: Build
+        run: gcc -std=c99 -Wall -Wextra -Werror -O2 main.c -o password_manager.exe -lsodium

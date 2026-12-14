@@ -4,7 +4,8 @@
 *.obj
 password_manager
 
-# Local data (may contain credentials)
+# Local data (contains credentials)
+passwords.dat
 passwords.txt
 
 # Editor / IDE
